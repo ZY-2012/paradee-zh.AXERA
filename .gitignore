@@ -1,0 +1,7 @@
+cpp/build/
+work/
+*.log
+__pycache__/
+*.pyc
+*.o
+out*.wav

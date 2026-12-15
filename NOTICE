@@ -1,0 +1,31 @@
+Paradee-zh — 8M bilingual (Mandarin + English, including in-sentence code-switching) TTS
+Copyright 2026 the Paradee-zh authors (green-dalii)
+
+This product includes software, model weights and derived artifacts from the projects
+listed below. The full license texts and per-component obligations are in
+THIRD_PARTY_LICENSES.md.
+
+1. Paradee  (https://github.com/sahilmahendrakar/paradee)
+   Copyright Sahil Mahendrakar. Licensed under the Apache License, Version 2.0.
+   Used for: the two-half architecture, the training/evaluation code lineage
+   (vendored at build time, not redistributed in releases), and the v1.3
+   pytorch/text_side.pt + pytorch/decoder.pt checkpoints used to hot-start training.
+
+2. Kokoro-82M-v1.1-zh  (https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh)
+   Licensed under the Apache License, Version 2.0.
+   Used for: the teacher model. The 178-slot / 171-symbol phoneme vocabulary and the
+   voice/style table layout in config.json are taken from this model unchanged.
+
+3. misaki  (https://github.com/hexgrad/misaki)
+   Licensed under the Apache License, Version 2.0.
+   Used for: Mandarin and English G2P at runtime (optional dependency).
+
+Text used to build the distillation corpus (no corpus audio or article text is
+redistributed with the model):
+  - Chinese sentence text: Wikimedia Wikipedia dump 20231101.zh, CC BY-SA 4.0.
+  - English sentence text: the 12,000-sentence list shipped in the Paradee repository
+    (WikiText-derived, CC BY-SA).
+  - In-sentence code-switch sentences: written for this project.
+
+All released ONNX graphs were produced by this project. The int8 graph stores quantized
+weights only. No teacher-generated audio is redistributed.
