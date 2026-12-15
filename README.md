@@ -136,14 +136,14 @@ Python 默认预热 G2P/ORT/axmodel；`--no-warmup` 可测冷启动。
 | [▶](samples/hybrid/ax_05_en.wav) | Hello, welcome to the Paradee text to speech demo. | 3.48 s | **0.9977** |
 | [▶](samples/hybrid/ax_06_en.wav) | Speech synthesis on AX650 runs faster than real time. | 4.75 s | **0.9984** |
 | [▶](samples/hybrid/ax_07_zh.wav) | 这个 PR 我下午再 review 一下，CI 通过就 merge。 | 4.55 s | **0.9986** |
-| [▶](samples/hybrid/ax_08_en.wav) | This is a bilingual test: 你好，世界。 | 5.23 s | **0.9986** |
-| [▶](samples/hybrid/synth_hybrid.wav) | 长句 9.57 s，head_h1024 | 9.57 s | **0.9976** |
+| [▶](samples/hybrid/ax_08_mix.wav) | This is a bilingual test: 你好，世界。 | 3.58 s | **0.9988** |
+| [▶](samples/hybrid/synth_hybrid.wav) | 会议定在下周三下午三点，地点是十二楼的会议室。请提前十分钟到达，并带上项目进度报告。 | 9.57 s | **0.9976** |
 
 常规句使用 `head_h512`（NPU3，约 15 ms），长句使用 `head_h1024`（NPU3，约 30 ms）；
 mel 保持在 0.9976–0.9996。
 
 英文样例 4 条：`ax_04_en`（quick brown）、`ax_05_en`（welcome）、
-`ax_06_en`（faster than real time）、`ax_08_en`（中英混读）。
+`ax_06_en`（faster than real time）、`ax_08_mix`（中英混读）。
 
 <a id="speed"></a>
 ## 推理速度
