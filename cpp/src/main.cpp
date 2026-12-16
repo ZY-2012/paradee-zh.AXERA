@@ -122,27 +122,106 @@ static std::string phonemize(const Args& a, const std::string& text, int& rc) {
     return out;
 }
 
-// Split a phoneme string into pieces that fit one head bucket (2*S <= 1024).
-static std::vector<std::string> split_phonemes(const std::string& ps, size_t limit = 360) {
-    std::vector<std::string> out;
-    size_t i = 0;
-    while (i < ps.size()) {
-        size_t end = std::min(ps.size(), i + limit);
-        if (end < ps.size()) {
-            size_t cut = ps.rfind(' ', end);
-            size_t slash = ps.rfind('/', end);
-            if (slash != std::string::npos && (cut == std::string::npos || slash > cut)) cut = slash;
-            if (cut != std::string::npos && cut > i + limit / 3) end = cut;
-            while (end > i && (static_cast<unsigned char>(ps[end]) & 0xC0) == 0x80) --end;
+// Adaptive text chunking.
+//   split at sentence/clause punctuation
+//   estimate frames from phoneme bytes + sentence count (no extra forward)
+//   greedily merge adjacent units while estimated frames <= budget
+//   split a single over-budget unit at phonological word boundaries
+// The budget stays below the H=512 limit (S<=256), avoiding H=1024 tail
+// padding at the final syllable of long utterances.
+static std::vector<std::string> split_phonemes(const std::string& ps, double budget = 250.0) {
+    auto trim = [](const std::string& in) {
+        size_t b = in.find_first_not_of(" /");
+        size_t e = in.find_last_not_of(" /");
+        return b == std::string::npos ? std::string() : in.substr(b, e - b + 1);
+    };
+    auto is_punct = [](char c) {
+        return c == '.' || c == '?' || c == '!' || c == ',' || c == ';' || c == ':';
+    };
+    auto is_sentence_end = [](char c) {
+        return c == '.' || c == '?' || c == '!';
+    };
+    auto est_frames = [&](const std::string& s) {
+        size_t sentences = 0;
+        for (char c : s) if (is_sentence_end(c)) ++sentences;
+        // Calibrated from board samples: long sentence ~1.4 frames/byte,
+        // short sentences have extra per-sentence overhead.
+        return 1.5 * static_cast<double>(s.size()) + 20.0 * static_cast<double>(sentences);
+    };
+
+    // 1) atomic units at punctuation
+    std::vector<std::string> units;
+    size_t start = 0;
+    for (size_t i = 0; i < ps.size(); ++i) {
+        if (is_punct(ps[i]) && (i + 1 == ps.size() || ps[i + 1] == ' ' || ps[i + 1] == '/')) {
+            std::string part = trim(ps.substr(start, i + 1 - start));
+            if (!part.empty()) units.push_back(std::move(part));
+            start = i + 1;
+            while (start < ps.size() && (ps[start] == ' ' || ps[start] == '/')) ++start;
         }
-        std::string part = ps.substr(i, end - i);
-        // trim separators at both ends
-        size_t b = part.find_first_not_of(" /");
-        size_t e = part.find_last_not_of(" /");
-        if (b != std::string::npos) out.push_back(part.substr(b, e - b + 1));
-        i = end;
-        while (i < ps.size() && (ps[i] == ' ' || ps[i] == '/')) ++i;
     }
+    if (start < ps.size()) {
+        std::string part = trim(ps.substr(start));
+        if (!part.empty()) units.push_back(std::move(part));
+    }
+
+    // 2) split a single unit that is over budget at spaces/slashes.
+    auto split_unit = [&](const std::string& unit) {
+        std::vector<std::string> parts;
+        std::string rest = unit;
+        while (est_frames(rest) > budget) {
+            size_t sentences = 0;
+            for (char c : rest) if (is_sentence_end(c)) ++sentences;
+            double avail = budget - 20.0 * static_cast<double>(sentences);
+            if (avail < 40.0) avail = 40.0;
+            size_t target = static_cast<size_t>(avail / 1.5);
+            target = std::max<size_t>(32, std::min(target, rest.size() - 1));
+            size_t cut = std::string::npos;
+            for (size_t j = target; j > 0; --j) {
+                if (rest[j] == ' ' || rest[j] == '/') { cut = j; break; }
+            }
+            if (cut == std::string::npos) {
+                for (size_t j = target; j < rest.size(); ++j) {
+                    if (rest[j] == ' ' || rest[j] == '/') { cut = j; break; }
+                }
+            }
+            bool at_sep = true;
+            if (cut == std::string::npos || cut == 0) {
+                cut = target;
+                at_sep = false;
+                while (cut > 0 && (static_cast<unsigned char>(rest[cut]) & 0xC0) == 0x80) --cut;
+            }
+            if (cut == 0 || cut >= rest.size()) break;
+            std::string head = trim(rest.substr(0, cut));
+            std::string tail = trim(rest.substr(cut + (at_sep ? 1 : 0)));
+            if (head.empty() || tail.empty()) break;
+            parts.push_back(std::move(head));
+            rest = std::move(tail);
+        }
+        if (!rest.empty()) parts.push_back(std::move(rest));
+        return parts;
+    };
+
+    // 3) greedy merge adjacent units under the budget
+    std::vector<std::string> out;
+    std::string cur;
+    for (const auto& unit : units) {
+        auto parts = split_unit(unit);
+        for (const auto& part : parts) {
+            if (cur.empty()) {
+                cur = part;
+            } else {
+                std::string cand = cur + " " + part;
+                if (est_frames(cand) <= budget) {
+                    cur = std::move(cand);
+                } else {
+                    out.push_back(std::move(cur));
+                    cur = part;
+                }
+            }
+        }
+    }
+    if (!cur.empty()) out.push_back(std::move(cur));
     return out;
 }
 
@@ -381,7 +460,12 @@ int main(int argc, char** argv) {
         std::vector<float> w;
         if (!s.run(pieces[idx], a.voice, a.speed, w)) { std::fprintf(stderr, "synth failed\n"); return 1; }
         out.insert(out.end(), w.begin(), w.end());
-        if (idx + 1 < pieces.size()) out.insert(out.end(), 2400, 0.f);  // 100 ms seam
+        if (idx + 1 < pieces.size()) {
+            const char last = pieces[idx].empty() ? '.' : pieces[idx].back();
+            // sentence boundary keeps 100 ms; comma/word split uses 40 ms
+            const bool sentence_end = (last == '.' || last == '?' || last == '!');
+            out.insert(out.end(), sentence_end ? 2400 : 960, 0.f);
+        }
     }
     if (out.empty()) { std::fprintf(stderr, "empty audio\n"); return 1; }
     if (!write_wav(a.out, out, SAMPLE_RATE)) { std::fprintf(stderr, "write wav failed\n"); return 1; }

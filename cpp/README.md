@@ -55,5 +55,7 @@ bash cpp/build_ax650.sh
 - `subA` 使用 8 个 ORT 线程，`subB1` / decoder 使用 `--threads`（默认 4 最优）；
   这是 8 核 A55 上的实测最优组合。
 - C++ 噪声使用 `std::mt19937_64`，与 Python numpy 不同；内容一致，波形不逐样本相同。
-- 单 chunk 上限 512 帧；长 phoneme 串按 360 字节分块，接缝 100 ms。
+- 多句文本按标点切分，按 phoneme 长度估算帧数，贪心合并到约 250 帧预算；
+  短句合并、长句拆开，单段超预算时按 word 边界兜底切分。
+- 句间接缝 100 ms，逗号/word 切分 40 ms；目标 chunk 保持在 H=512（S<=256）。
 - 首次运行加载 ORT/axmodel 约 5–8 s；热运行约 0.15–0.7 s/句。

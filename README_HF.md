@@ -16,7 +16,6 @@ tags:
   - paradee
   - kokoro
   - bilingual
-  - code-switching
   - python
   - cpp
   - hybrid
@@ -31,16 +30,16 @@ pretty_name: Paradee-zh 8M — AX650N hybrid NPU/CPU (C++/Python SDK)
 ![Lang](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-%E4%B8%AD%E6%96%87%20%2F%20%E8%8B%B1%E6%96%87-lightgrey)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
-**8M · 中文/英文/句内混读 · AX650N hybrid NPU/CPU**
+**8M · 中文/英文 · AX650N hybrid NPU/CPU**
 
 | 项目 | 说明 |
 |---|---|
-| **支持语言** | 中文、英文、句内中英混读 |
+| **支持语言** | 中文、英文 |
 | **推理方式** | C++ / Python；hybrid：A/B1 + decoder 在 CPU，head/iSTFT 在 NPU3 |
 | **支持芯片** | AX650N（NPU3，三核） |
 | **模型体积** | hybrid 模型约 **47 MB**（默认 int8 decoder + FP32 回退） |
-| **首句/加载** | C++ 首次加载约 **5–8 s**；之后单句 111–476 ms |
-| **实时率** | **RTF 0.060–0.105**（C++）；Python 约 **0.076–0.13** |
+| **首句/加载** | C++ 首次加载约 **5–8 s**；之后单句 111–556 ms |
+| **实时率** | **RTF 0.055–0.098**（C++）；Python 约 **0.062–0.11** |
 | **精度** | mel vs host **0.9976–0.9996**（int8 decoder） |
 | **输出** | 24 kHz mono WAV / s16 |
 
@@ -113,24 +112,19 @@ G2P/ORT/axmodel；`--no-warmup` 可测冷启动。
 
 > **RTF = 推理耗时 / 音频时长；RTF < 1 为实时。**
 
-| 音频 | 文本 | 时长 | mel vs host |
-|---|---|---|---|
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_00_zh.wav"></audio> | 你好。 | 1.35 s | **0.9996** |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_01_zh.wav"></audio> | 今天很好。 | 1.85 s | **0.9992** |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_02_zh.wav"></audio> | 今天天气很好，我们一起去公园散步吧。 | 4.35 s | **0.9989** |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_03_zh.wav"></audio> | 会议定在下周三下午三点，地点是十二楼的会议室。 | 5.28 s | **0.9991** |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_04_en.wav"></audio> | The quick brown fox jumps over the lazy dog. | 3.23 s | **0.9976** |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_05_en.wav"></audio> | Hello, welcome to the Paradee text to speech demo. | 3.48 s | **0.9977** |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_06_en.wav"></audio> | Speech synthesis on AX650 runs faster than real time. | 4.75 s | **0.9984** |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_07_zh.wav"></audio> | 这个 PR 我下午再 review 一下，CI 通过就 merge。 | 4.55 s | **0.9986** |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_08_mix.wav"></audio> | This is a bilingual test: 你好，世界。 | 3.58 s | **0.9988** |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/synth_hybrid.wav"></audio> | 会议定在下周三下午三点，地点是十二楼的会议室。请提前十分钟到达，并带上项目进度报告。 | 9.57 s | **0.9976** |
+| 音频 | 文本 | 时长 |
+|---|---|---:|
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_00_zh.wav"></audio> | 你好。 | 1.35 s |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_02_zh.wav"></audio> | 今天天气很好，我们一起去公园散步吧。 | 4.35 s |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_03_zh.wav"></audio> | 会议定在下周三下午三点，地点是十二楼的会议室。 | 5.28 s |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_09_zh_long.wav"></audio> | 人工智能正在改变我们的生活，语音合成技术可以让机器用自然的声音说话。 | 8.59 s |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_04_en.wav"></audio> | The quick brown fox jumps over the lazy dog. | 3.23 s |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_05_en.wav"></audio> | Hello, welcome to the Paradee text to speech demo. | 3.48 s |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_10_en_long.wav"></audio> | The meeting will be held in the conference room on the twelfth floor. Please arrive ten minutes early and bring your notes. | 7.15 s |
 
-常规句使用 `head_h512`（NPU3，约 15 ms），长句使用 `head_h1024`（NPU3，约 30 ms）；
-mel 保持在 0.9976–0.9996。
+常规句使用 `head_h512`（NPU3，约 15 ms）。多句文本按句号/逗号/分号/冒号切分，按 phoneme 长度估算帧数并贪心合并到 **约 250 帧预算**（低于 H=512 的 256 帧上限）；短句合并保持紧凑，长句拆开避免句末 H=1024 padding。单段超预算时按 word 边界兜底切分。句间接缝 100 ms，逗号/word 切分 40 ms。
 
-英文样例 4 条：`ax_04_en`（quick brown）、`ax_05_en`（welcome）、
-`ax_06_en`（faster than real time）、`ax_08_mix`（中英混读）。
+英文样例：`ax_04_en`（quick brown）、`ax_05_en`（welcome）、`ax_10_en_long`（meeting）。
 
 <a id="speed"></a>
 ## 推理速度
@@ -142,7 +136,7 @@ C++（AX650N，不含进程启动；subA 8 线程，B1/decoder 4 线程）：
 | 短句 | 1.35 s | **111–118 ms** | 39–42 | 32–55 | 15–23 | 15 | **0.082–0.087** |
 | 常规句 | 4.35 s | **256–262 ms** | 101–102 | 94–101 | 33–34 | 15 | **0.059–0.060** |
 | 会议句 | 5.27 s | **281–285 ms** | 124–125 | 89–112 | 39–43 | 15 | **0.053–0.054** |
-| 长句 | 9.57 s | **476 ms** | 211 | 153 | 57 | 30 | **0.050** |
+| 长句（两句） | 10.20 s | **556 ms** | 127+107 | 111+84 | 39+35 | 15+15 | **0.055** |
 
 Python（同一 hybrid 流水线，默认预热）：
 
@@ -181,7 +175,7 @@ bash run_ax650.sh "会议定在下周三下午三点。" out_fp32.wav --python \
 |---|---:|---:|
 | 短句 1.35 s | **111–118 ms / RTF 0.082–0.087** | 127–142 ms / RTF 0.094–0.105 |
 | 会议句 5.27 s | **281–285 ms / RTF 0.053–0.054** | 333–357 ms / RTF 0.063–0.068 |
-| 长句 9.57 s | **476 ms / RTF 0.050** | 579–602 ms / RTF 0.060–0.063 |
+| 长句 10.20 s | **556 ms / RTF 0.055** | 700–733 ms / RTF 0.069–0.072 |
 | 英文短句 3.38 s | **220 ms / RTF 0.065** | 279–293 ms / RTF 0.083–0.087 |
 
 质量：int8 decoder 与 FP32 decoder mel **0.9996–0.9998**；相对 host
