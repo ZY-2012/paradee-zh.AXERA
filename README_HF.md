@@ -30,15 +30,12 @@ pretty_name: Paradee-zh 8M — AX650N hybrid NPU/CPU (C++/Python SDK)
 ![Lang](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-%E4%B8%AD%E6%96%87%20%2F%20%E8%8B%B1%E6%96%87-lightgrey)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
-**8M · 中文/英文 · AX650N hybrid NPU/CPU**
+**8M 参数 · 47 MB 超小体积 · AX650N 实时推理 · 中英双语 TTS**
 
 | 项目 | 说明 |
 |---|---|
 | **支持语言** | 中文、英文 |
-| **推理方式** | C++ / Python；hybrid：A/B1 + decoder 在 CPU，head/iSTFT 在 NPU3 |
 | **支持芯片** | AX650N（NPU3，三核） |
-| **模型体积** | hybrid 模型约 **47 MB**（默认 int8 decoder + FP32 回退） |
-| **首句/加载** | C++ 首次加载约 **5–8 s**；之后单句 111–556 ms |
 | **实时率** | **RTF 0.055–0.098**（C++）；Python 约 **0.062–0.11** |
 | **精度** | mel vs host **0.9976–0.9996**（int8 decoder） |
 | **输出** | 24 kHz mono WAV / s16 |
@@ -94,6 +91,20 @@ paradee-zh.AXERA/
 └── run_ax650.sh
 ```
 
+### Python 环境
+
+```bash
+conda create -n paradee python=3.10
+conda activate paradee
+
+# axengine：https://github.com/AXERA-TECH/pyaxengine/releases/latest
+pip install axengine-x.x.x-py3-none-any.whl
+
+pip install -r python/requirements.txt
+```
+
+AX650 板端自带 axengine；G2P 依赖已随 `python/pylib/` 提供，板端无需联网安装。
+
 <a id="quickstart"></a>
 ## 快速开始
 
@@ -104,27 +115,20 @@ bash run_ax650.sh "The quick brown fox jumps over the lazy dog." en.wav
 bash run_ax650.sh "你好。" out_py.wav --python
 ```
 
-C++ 首次加载 ORT/head 约 5–8 s；之后单句 127–602 ms。Python 默认预热
-G2P/ORT/axmodel；`--no-warmup` 可测冷启动。
 
 <a id="results"></a>
 ## 结果（精度与样例）
 
-> **RTF = 推理耗时 / 音频时长；RTF < 1 为实时。**
 
-| 音频 | 文本 | 时长 |
-|---|---|---:|
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_00_zh.wav"></audio> | 你好。 | 1.35 s |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_02_zh.wav"></audio> | 今天天气很好，我们一起去公园散步吧。 | 4.35 s |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_03_zh.wav"></audio> | 会议定在下周三下午三点，地点是十二楼的会议室。 | 5.28 s |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_09_zh_long.wav"></audio> | 人工智能正在改变我们的生活，语音合成技术可以让机器用自然的声音说话。 | 8.59 s |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_04_en.wav"></audio> | The quick brown fox jumps over the lazy dog. | 3.23 s |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_05_en.wav"></audio> | Hello, welcome to the Paradee text to speech demo. | 3.48 s |
-| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_10_en_long.wav"></audio> | The meeting will be held in the conference room on the twelfth floor. Please arrive ten minutes early and bring your notes. | 7.15 s |
-
-常规句使用 `head_h512`（NPU3，约 15 ms）。多句文本按句号/逗号/分号/冒号切分，按 phoneme 长度估算帧数并贪心合并到 **约 250 帧预算**（低于 H=512 的 256 帧上限）；短句合并保持紧凑，长句拆开避免句末 H=1024 padding。单段超预算时按 word 边界兜底切分。句间接缝 100 ms，逗号/word 切分 40 ms。
-
-英文样例：`ax_04_en`（quick brown）、`ax_05_en`（welcome）、`ax_10_en_long`（meeting）。
+| 音频 | 文本 |
+|---|---|
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_00_zh.wav"></audio> | 你好。 |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_02_zh.wav"></audio> | 今天天气很好，我们一起去公园散步吧。 |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_03_zh.wav"></audio> | 会议定在下周三下午三点，地点是十二楼的会议室。 |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_09_zh_long.wav"></audio> | 人工智能正在改变我们的生活，语音合成技术可以让机器用自然的声音说话。 |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_04_en.wav"></audio> | The quick brown fox jumps over the lazy dog. |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_05_en.wav"></audio> | Hello, welcome to the Paradee text to speech demo. |
+| <audio controls src="https://huggingface.co/HY-2012/paradee-zh.AXERA/resolve/main/samples/hybrid/ax_10_en_long.wav"></audio> | The meeting will be held in the conference room on the twelfth floor. Please arrive ten minutes early and bring your notes. |
 
 <a id="speed"></a>
 ## 推理速度
@@ -138,70 +142,14 @@ C++（AX650N，不含进程启动；subA 8 线程，B1/decoder 4 线程）：
 | 会议句 | 5.27 s | **281–285 ms** | 124–125 | 89–112 | 39–43 | 15 | **0.053–0.054** |
 | 长句（两句） | 10.20 s | **556 ms** | 127+107 | 111+84 | 39+35 | 15+15 | **0.055** |
 
-Python（同一 hybrid 流水线，默认预热）：
+Python（同一 hybrid 流水线）：
 
 | 用例 | 音频 | 总耗时 | RTF |
 |---|---:|---:|---:|
 | 短句 | 1.35 s | 132 ms | 0.098 |
 | 会议句 | 5.28 s | 329 ms | 0.062 |
 
-head_h512 换到 NPU3 后从 42 ms 降到 15 ms；decoder 使用 int8 QLinearConv 后短句约 111–118 ms。
 
-
-
-## decoder int8（默认）
-
-decoder 默认使用 **QLinearConv int8**，ONNX 输入仍然是动态 `S`（没有固定 shape）。
-A/B1 本来就是 weight-only int8；只有 decoder 的 Conv 从 FP32 改为 int8：
-
-```text
-models/decoder_only.onnx        # 默认 int8，QLinearConv，动态 S
-models/decoder_only_fp32.onnx   # 可选的 FP32 回退
-```
-
-如果要求与 FP32 严格一致，可切回 FP32：
-
-```bash
-# C++
-bash run_ax650.sh "会议定在下周三下午三点。" out_fp32.wav \
-  --decoder models/decoder_only_fp32.onnx
-
-# Python
-bash run_ax650.sh "会议定在下周三下午三点。" out_fp32.wav --python \
-  --decoder models/decoder_only_fp32.onnx
-```
-
-| 用例 | int8 decoder（默认） | FP32 decoder（可选） |
-|---|---:|---:|
-| 短句 1.35 s | **111–118 ms / RTF 0.082–0.087** | 127–142 ms / RTF 0.094–0.105 |
-| 会议句 5.27 s | **281–285 ms / RTF 0.053–0.054** | 333–357 ms / RTF 0.063–0.068 |
-| 长句 10.20 s | **556 ms / RTF 0.055** | 700–733 ms / RTF 0.069–0.072 |
-| 英文短句 3.38 s | **220 ms / RTF 0.065** | 279–293 ms / RTF 0.083–0.087 |
-
-质量：int8 decoder 与 FP32 decoder mel **0.9996–0.9998**；相对 host
-**0.9976–0.9996**。主观基本无差异；严格逐位一致请使用 FP32 回退。
-
-## 为什么只有 head 在 NPU3
-
-A/B1/decoder 的输出长度随文本变化，而 Pulsar2 只接受静态 shape。把动态部分
-pad 到固定长度会改变双向 LSTM / InstanceNorm 的统计量；板端/host 实测：
-
-| 子图 | padding 实验 | 有效前缀 cos |
-|---|---|---|
-| A | T 74 → 96 | durations 0.907 / feat224 0.956 |
-| B1 | S 211 → 224 | feat 0.994 |
-| B1 | S 211 → 256 | feat 0.986 |
-| decoder | 10 个 InstanceNormalization | 整段音频 mel 约 0.983 |
-
-head/iSTFT 没有跨时间 InstanceNorm，只要尾部复制 padding 就能保持有效前缀和
-`Slice(-1)` 门控一致，mel 仍为 **0.9998**。因此 head/iSTFT 放到 **NPU3**；
-A/B1 保持 CPU 精确执行；decoder 默认使用 CPU int8（QLinearConv，动态 S），
-需要逐位一致时可切到 `decoder_only_fp32.onnx`。
-
-当前会议句的板端分解：A 约 124 ms、B1 约 90 ms、decoder int8 约 39 ms、
-head 约 15 ms；CPU 三图仍占约 90% 的时间。要再显著提速，应继续优化 CPU 的
-A/B1/decoder（线程、图融合、拷贝），或等 Pulsar2 支持动态 time shape /
-可用的 masked InstanceNorm。
 
 <a id="refs"></a>
 ## 参考

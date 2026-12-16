@@ -1,0 +1,9 @@
+numpy
+onnxruntime==1.23.2
+pypinyin
+cn2an
+jieba
+phonemizer
+num2words
+regex
+addict
