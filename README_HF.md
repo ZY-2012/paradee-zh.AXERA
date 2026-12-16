@@ -84,6 +84,9 @@ paradee-zh.AXERA/
 │   ├── decoder_only_fp32.onnx # 可选 FP32 回退（CPU ORT，动态 S）
 │   ├── head_h512.axmodel    # head/iSTFT（NPU3，常规）
 │   ├── head_h1024.axmodel   # head/iSTFT（NPU3，长句）
+│   ├── npu1/                # 可选 NPU1 head（HuggingFace 提供）
+│   │   ├── head_h512.axmodel
+│   │   └── head_h1024.axmodel
 │   └── config.json
 ├── python/                  # paradee_ax + 离线 G2P
 ├── samples/hybrid/
@@ -150,6 +153,36 @@ Python（同一 hybrid 流水线）：
 | 会议句 | 5.28 s | 329 ms | 0.062 |
 
 
+
+### NPU1 可选模型（HuggingFace）
+
+HuggingFace 仓库额外提供 NPU1 版本 head 模型，便于后续兼容或对比：
+
+```text
+models/npu1/head_h512.axmodel
+models/npu1/head_h1024.axmodel
+```
+
+它们是同样的 U16/S8 量化权重，只是 `npu_mode=NPU1` 编译；质量与 NPU3 版本一致。
+本地使用时把 NPU1 head 放进单独的模型目录即可：
+
+```bash
+mkdir -p models_npu1
+cp models/*.onnx models/config.json models_npu1/
+cp models/npu1/head_h*.axmodel models_npu1/
+MODEL_DIR=$PWD/models_npu1 bash run_ax650.sh "你好。" out_npu1.wav
+```
+
+对应 RTF（C++，默认 int8 decoder，自适应切分）：
+
+| 用例 | NPU3（默认） | NPU1（可选） |
+|---|---:|---:|
+| 短句 1.35 s | 111–118 ms / RTF 0.082–0.087 | 149–156 ms / RTF 0.110–0.115 |
+| 常规句 4.35 s | 256–262 ms / RTF 0.059–0.060 | 268–290 ms / RTF 0.062–0.067 |
+| 会议句 5.27 s | 281–285 ms / RTF 0.053–0.054 | 309–330 ms / RTF 0.059–0.063 |
+| 长句 10.20 s | 556 ms / RTF 0.055 | 603–608 ms / RTF 0.059–0.060 |
+
+NPU1 的 head 单次约 42 ms，NPU3 约 15 ms；所以 NPU1 主要作为兼容/备选，默认仍推荐 NPU3。
 
 <a id="refs"></a>
 ## 参考

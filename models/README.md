@@ -13,3 +13,8 @@ Required for the hybrid C++/Python SDK:
 - `config.json`
 
 Put them in this directory; then `run_ax650.sh` works.
+
+Optional NPU1 head models on HuggingFace:
+
+- `npu1/head_h512.axmodel`
+- `npu1/head_h1024.axmodel`
